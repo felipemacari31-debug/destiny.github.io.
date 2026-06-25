@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DESTINY HUB | Sua Key</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #0f0f11; color: #ffffff; display: flex; justify-content: center; align-items: center; height: 100vh; display: none; /* Esconde a tela até validar */ }
+        .container { background: linear-gradient(145deg, #1a1a1f, #121215); padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(168, 85, 247, 0.2); text-align: center; max-width: 450px; width: 90%; border: 1px solid #2a2a35; }
+        h1 { font-size: 28px; margin-bottom: 10px; color: #ffffff; }
+        .status { color: #10b981; font-size: 14px; margin-bottom: 20px; font-weight: bold; }
+        .key-box { background-color: #09090b; border: 1px solid #3f3f46; padding: 15px; border-radius: 8px; font-family: monospace; font-size: 20px; color: #a855f7; letter-spacing: 2px; margin-bottom: 20px; word-break: break-all; }
+        .info { color: #a1a1aa; font-size: 13px; margin-bottom: 25px; }
+        .btn { background: #27272a; color: white; padding: 12px 25px; border-radius: 8px; font-weight: bold; font-size: 14px; border: 1px solid #3f3f46; cursor: pointer; transition: all 0.2s ease; width: 100%; }
+        .btn:hover { background: #3f3f46; }
+        .btn.copied { background: #10b981; border-color: #10b981; color: #000; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Chave Gerada</h1>
+        <div class="status">✔ Acesso verificado</div>
+        
+        <div class="key-box" id="keyDisplay">Carregando...</div>
+        
+        <p class="info" id="timeInfo">Esta chave expira em 24 horas.</p>
+        
+        <button class="btn" id="copyBtn" onclick="copiarKey()">Copiar Chave</button>
+    </div>
+
+    <script>
+        // ----------------------------------------------------
+        // SISTEMA DE PROTEÇÃO CONTRA BYPASS
+        // ----------------------------------------------------
+        const parametros = new URLSearchParams(window.location.search);
+        const token = parametros.get('token');
+
+        // Se o token não for exatamente 'verificado', expulsa o usuário
+        if (token !== 'verificado') {
+            alert('Acesso Negado! Você deve passar pelo Linkvertise para gerar a Key.');
+            // Redireciona para o Site 1 (index.html)
+            window.location.href = 'index.html'; 
+        } else {
+            // Se ele passou certinho, mostramos a tela
+            document.body.style.display = 'flex';
+            
+            // Limpa a URL para o usuário não salvar o link já com o token liberado
+            window.history.replaceState(null, null, window.location.pathname);
+            
+            // Inicia o sistema de geração da key
+            carregarKey();
+        }
+
+        // ----------------------------------------------------
+        // LÓGICA DE GERAÇÃO E TEMPO DA KEY
+        // ----------------------------------------------------
+        function gerarStringAleatoria(tamanho) {
+            const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let resultado = '';
+            for (let i = 0; i < tamanho; i++) {
+                resultado += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
+            }
+            return resultado;
+        }
+
+        function carregarKey() {
+            const tempoExpiracao = 24 * 60 * 60 * 1000;
+            const agora = Date.now();
+            
+            let keySalva = localStorage.getItem('destiny_key');
+            let tempoSalvo = localStorage.getItem('destiny_time');
+
+            if (!keySalva || !tempoSalvo || (agora - tempoSalvo > tempoExpiracao)) {
+                keySalva = 'DESTINY-' + gerarStringAleatoria(4) + '-' + gerarStringAleatoria(4);
+                localStorage.setItem('destiny_key', keySalva);
+                localStorage.setItem('destiny_time', agora);
+            }
+
+            document.getElementById('keyDisplay').innerText = keySalva;
+
+            const tempoRestanteMs = tempoExpiracao - (agora - localStorage.getItem('destiny_time'));
+            const horasRestantes = Math.floor(tempoRestanteMs / (1000 * 60 * 60));
+            document.getElementById('timeInfo').innerText = `Esta chave expira em aproximadamente ${horasRestantes} horas.`;
+        }
+
+        function copiarKey() {
+            const key = document.getElementById('keyDisplay').innerText;
+            navigator.clipboard.writeText(key).then(() => {
+                const btn = document.getElementById('copyBtn');
+                btn.innerText = "Copiado!";
+                btn.classList.add("copied");
+                
+                setTimeout(() => {
+                    btn.innerText = "Copiar Chave";
+                    btn.classList.remove("copied");
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
